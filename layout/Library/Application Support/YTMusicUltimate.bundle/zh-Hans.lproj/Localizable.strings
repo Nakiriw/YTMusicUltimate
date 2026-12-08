@@ -119,3 +119,6 @@
 "ALL_DOWNLOADS" = "所有下载的音频"; //keep it lowercase
 "DELETE" = "删除";
 "RENAME" = "重命名";
+
+"NATIVE_TABBAR_TITLE" = "原生液态玻璃标签栏";
+"NATIVE_TABBAR_FOOTER" = "需要 iOS 26 或更高版本（包括 iOS 27）。修改后请应用设置并重启。空间不足或不兼容时保留原标签栏。";

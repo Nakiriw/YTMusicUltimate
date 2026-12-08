@@ -119,3 +119,6 @@
 "ALL_DOWNLOADS" = "ไฟล์เสียงที่ดาวน์โหลดทั้งหมด";
 "DELETE" = "ลบ";
 "RENAME" = "เปลี่ยนชื่อ";
+
+"NATIVE_TABBAR_TITLE" = "Native Liquid Glass tab bar";
+"NATIVE_TABBAR_FOOTER" = "Requires iOS 26 or later, including iOS 27. Apply settings and restart after changing. Keeps the original bar if space or compatibility checks fail.";

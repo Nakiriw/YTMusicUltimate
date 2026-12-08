@@ -1,0 +1,59 @@
+name: Build native tab bar tweak
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/native-liquid-glass-tabbar
+    paths:
+      - 'Source/NativeTabBar/**'
+      - 'Source/NativeTabBar.xm'
+      - 'Source/Prefs/TabBarSettingsController.m'
+      - 'Tests/**'
+      - '.github/workflows/native-tabbar.yml'
+  pull_request:
+    paths:
+      - 'Source/NativeTabBar/**'
+      - 'Source/NativeTabBar.xm'
+      - 'Source/Prefs/TabBarSettingsController.m'
+      - 'Tests/**'
+      - '.github/workflows/native-tabbar.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6.0.2
+      - name: Check native tab bar policies
+        run: |
+          clang -std=c11 -Wall -Wextra -Werror Tests/test_native_tab_bar_policy.c -o "$RUNNER_TEMP/native-tabbar-policy"
+          "$RUNNER_TEMP/native-tabbar-policy"
+      - name: Install build dependencies
+        run: brew install make ldid
+      - name: Test UIKit adapter boundaries
+        run: bash Tests/run-native-tabbar-tests.sh
+      - name: Set build environment
+        run: |
+          echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "THEOS=$GITHUB_WORKSPACE/theos" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v6.0.2
+        with:
+          repository: theos/theos
+          ref: 344ee5925df036dbd1312b783ad5a00d153c2445
+          path: theos
+          submodules: recursive
+      - name: Install existing project SDK
+        run: |
+          git clone --depth=1 --filter=blob:none --sparse https://github.com/theos/sdks.git "$RUNNER_TEMP/ytmu-sdks"
+          git -C "$RUNNER_TEMP/ytmu-sdks" sparse-checkout set iPhoneOS16.5.sdk
+          mv "$RUNNER_TEMP/ytmu-sdks/iPhoneOS16.5.sdk" "$THEOS/sdks/"
+      - name: Build injection package
+        run: make clean package DEBUG=0 FINALPACKAGE=1 SIDELOADING=1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YTMusicUltimate-native-tabbar-deb
+          path: packages/*.deb
+          if-no-files-found: error

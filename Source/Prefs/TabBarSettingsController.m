@@ -31,7 +31,7 @@
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
     if (section == 1) {
-        return 6;
+        return 7;
     } else {
         return 1;
     } return 0;
@@ -45,6 +45,10 @@
     } else {
         return nil;
     }
+}
+
+- (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
+    return section == 1 ? LOC(@"NATIVE_TABBAR_FOOTER") : nil;
 }
 
 -(UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath{
@@ -87,7 +91,8 @@
             @{@"title": LOC(@"HIDE_SAMPLES"), @"key": @"hideSamplesTab"},
             @{@"title": LOC(@"HIDE_EXPLORE"), @"key": @"hideExploreTab"},
             @{@"title": LOC(@"HIDE_LIBRARY"), @"key": @"hideLibraryTab"},
-            @{@"title": LOC(@"HIDE_DOWNLOADS"), @"key": @"hideDownloadsTab"}
+            @{@"title": LOC(@"HIDE_DOWNLOADS"), @"key": @"hideDownloadsTab"},
+            @{@"title": LOC(@"NATIVE_TABBAR_TITLE"), @"key": @"nativeLiquidGlassTabBar"}
         ];
 
         NSDictionary *data = settingsData[indexPath.row];
@@ -100,6 +105,11 @@
         [switchControl addTarget:self action:@selector(toggleSwitch:) forControlEvents:UIControlEventValueChanged];
         switchControl.tag = indexPath.row;
         switchControl.on = [YTMUltimateDict[data[@"key"]] boolValue];
+        if ([data[@"key"] isEqualToString:@"nativeLiquidGlassTabBar"]) {
+            if (@available(iOS 26.0, *)) { } else {
+                switchControl.enabled = NO;
+            }
+        }
         cell.accessoryView = switchControl;
     }
 
@@ -134,6 +144,7 @@
         @{@"key": @"hideExploreTab"},
         @{@"key": @"hideLibraryTab"},
         @{@"key": @"hideDownloadsTab"},
+        @{@"key": @"nativeLiquidGlassTabBar"},
     ];
 
     NSDictionary *data = settingsData[sender.tag];

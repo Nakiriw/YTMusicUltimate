@@ -119,3 +119,6 @@
 "ALL_DOWNLOADS" = "所有下載的音訊"; //keep it lowercase
 "DELETE" = "刪除";
 "RENAME" = "重新命名";
+
+"NATIVE_TABBAR_TITLE" = "原生液態玻璃標籤列";
+"NATIVE_TABBAR_FOOTER" = "需要 iOS 26 或以上版本（包括 iOS 27）。修改後請套用設定並重新啟動。空間不足或不相容時保留原標籤列。";
