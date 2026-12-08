@@ -70,8 +70,14 @@ static void render(YTPivotBarView *host, NSArray<NSString *> *identifiers) {
     host.renderer = renderer;
 }
 
-int main(void) {
+static int runTests(void) {
     @autoreleasepool {
+        check(UIApplication.sharedApplication != nil, "UIKit action tests require UIApplicationMain");
+        TestAction *baselineAction = [TestAction new];
+        UIButton *baselineButton = [UIButton buttonWithType:UIButtonTypeSystem];
+        [baselineButton addTarget:baselineAction action:@selector(press:) forControlEvents:UIControlEventTouchUpInside];
+        [baselineButton sendActionsForControlEvents:UIControlEventTouchUpInside];
+        check(baselineAction.count == 1, "test host must dispatch UIKit actions before adapter tests run");
         YTPivotBarView *host = [[YTPivotBarView alloc] initWithFrame:CGRectMake(0, 0, 390, 83)];
         TestAction *actionA = [TestAction new], *actionB = [TestAction new];
         YTPivotBarItemView *a = addItem(host, @"A", actionA);
@@ -86,6 +92,10 @@ int main(void) {
                       [[UITabBarItem alloc] initWithTitle:@"A" image:nil tag:1]];
         coordinator.bar = bar;
         [coordinator tabBar:bar didSelectItem:bar.items[0]];
+        if (actionB.count != 1 || actionA.count != 0) {
+            fprintf(stderr, "Tap diagnostics: A=%ld B=%ld application=%p\n", (long)actionA.count,
+                    (long)actionB.count, (__bridge void *)UIApplication.sharedApplication);
+        }
         check(actionB.count == 1 && actionA.count == 0, "one native tap forwards exactly one event to B");
         render(host, @[@"A"]); // B remains attached, but is no longer a current route.
         [coordinator tabBar:bar didSelectItem:bar.items[0]];
@@ -159,4 +169,34 @@ int main(void) {
         printf("Native tab bar UIKit integration: %u checks passed\n", checks);
     }
     return 0;
+}
+
+@interface NativeTabBarTestSceneDelegate : NSObject <UIWindowSceneDelegate>
+@property (nonatomic, strong) UIWindow *window;
+@property (nonatomic) BOOL testsStarted;
+@end
+
+@implementation NativeTabBarTestSceneDelegate
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)options {
+    self.window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
+    self.window.rootViewController = [UIViewController new];
+    [self.window makeKeyAndVisible];
+}
+
+- (void)sceneDidBecomeActive:(UIScene *)scene {
+    if (self.testsStarted) return;
+    self.testsStarted = YES;
+    dispatch_async(dispatch_get_main_queue(), ^{ exit(runTests()); });
+}
+@end
+
+@interface NativeTabBarTestDelegate : NSObject <UIApplicationDelegate>
+@end
+@implementation NativeTabBarTestDelegate
+@end
+
+int main(int argc, char *argv[]) {
+    @autoreleasepool {
+        return UIApplicationMain(argc, argv, nil, NSStringFromClass(NativeTabBarTestDelegate.class));
+    }
 }
